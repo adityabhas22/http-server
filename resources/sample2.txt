@@ -1,0 +1,6 @@
+This is another sample text file for testing purposes.
+
+Multiple text files help verify that the server can handle different files correctly.
+Each file should be downloaded as binary data to preserve integrity.
+
+Testing, testing, 1-2-3.

@@ -1,0 +1,10 @@
+This is a sample text file for testing binary file downloads.
+
+The HTTP server should serve this file with Content-Type: application/octet-stream
+and include a Content-Disposition header to trigger a download in the browser.
+
+Line 5
+Line 6
+Line 7
+
+End of sample file.
