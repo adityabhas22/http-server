@@ -1,6 +1,6 @@
 # Multi-threaded HTTP Server
 
-A Python-based HTTP server built from scratch using socket programming, supporting concurrent connections, binary file transfers, and JSON uploads.
+A Python-based HTTP server built from scratch using socket programming, supporting concurrent connections, binary file transfers, and JSON uploads. This repository is a submission for my Computer Networks course final term project.
 
 ## Features
 
@@ -8,70 +8,31 @@ A Python-based HTTP server built from scratch using socket programming, supporti
 - **HTTP Methods**: GET and POST support
 - **Binary File Transfer**: Images (PNG, JPEG) and text files served as downloads
 - **JSON Upload**: POST endpoint for uploading JSON data
-- **Keep-Alive Connections**: Persistent connections with 30s timeout
 - **Security**: Path traversal protection and host header validation
-- **Comprehensive Logging**: Timestamped logs with thread information, saved to timestamped files in `logs/` directory
-
-## Requirements
-
-- Python 3
-- No external dependencies (uses only standard library)
+- **Logging**: Timestamped logs with thread information, saved to timestamped files in `logs/` directory to analyze server logs post shutdown
 
 ## Installation
 
 ```bash
-git clone <repository-url>
-cd http-server-project
-```
+git clone https://github.com/adityabhas22/http-server.git
+cd http-server
 
-## Directory Structure
-
-```
-project/
-├── server.py                 # Main server entry point
-├── thread_pool.py           # Thread pool management
-├── request_parser.py        # HTTP request parsing
-├── request_handler.py       # Connection and request handling
-├── get_handler.py           # GET request handler
-├── post_handler.py          # POST request handler
-├── response_builder.py      # HTTP response builder
-├── security.py              # Security validation
-├── logger.py                # Logging utility
-├── logs/                    # Timestamped log files (created at runtime)
-└── resources/
-    ├── index.html
-    ├── about.html
-    ├── contact.html
-    ├── sample.txt
-    ├── sample2.txt
-    ├── logo.png
-    ├── photo.jpg
-    ├── large_image.png
-    └── uploads/
 ```
 
 ## Usage
 
-### Basic Usage
+### Standard Config
 
 ```bash
-python3 server.py
+python server.py
 ```
 
 Server starts on `http://127.0.0.1:8080`
 
-### Custom Configuration
+### Custom Config
 
 ```bash
-python3 server.py [port] [host] [max_threads]
-```
-
-Examples:
-
-```bash
-python3 server.py 8000                    # Custom port
-python3 server.py 8000 0.0.0.0            # Custom port and host
-python3 server.py 8000 0.0.0.0 20         # Custom port, host, and thread pool size
+python server.py [port] [host] [max_threads]
 ```
 
 ## API Endpoints
@@ -102,7 +63,7 @@ curl http://localhost:8080/about.html
 
 # Download files
 curl -O http://localhost:8080/sample.txt
-curl -O http://localhost:8080/logo.png
+curl -O http://localhost:8080/laptop_2mb.png
 ```
 
 ### Test POST Requests
@@ -110,26 +71,7 @@ curl -O http://localhost:8080/logo.png
 ```bash
 curl -X POST http://localhost:8080/upload \
   -H "Content-Type: application/json" \
-  -d '{"name": "test", "value": 123}'
-```
-
-### Test Security
-
-```bash
-# Should return 403 Forbidden
-curl http://localhost:8080/../etc/passwd
-curl -H "Host: evil.com" http://localhost:8080/
-
-# Should return 400 Bad Request
-curl -H "Host:" http://localhost:8080/
-```
-
-### Test Methods
-
-```bash
-# Should return 405 Method Not Allowed
-curl -X PUT http://localhost:8080/index.html
-curl -X DELETE http://localhost:8080/index.html
+  -d '{"className": "Computer Networks", "batch": 2028}'
 ```
 
 ## Implementation Details
@@ -137,9 +79,10 @@ curl -X DELETE http://localhost:8080/index.html
 ### Thread Pool Architecture
 
 - Fixed pool of worker threads initialized at startup
-- Connection queue for pending requests when pool is saturated
-- Thread-safe queue with mutex synchronization
-- Each thread processes connections from queue in a loop
+- These threads are actively waiting to pickup clients from the connection queue
+- Connection queue for pending requests when threads are all active
+- Queue is thread safe in default implementation of Queue library
+- Each thread handes off the connection to a client handler
 
 ### Binary File Transfer
 
@@ -149,13 +92,10 @@ curl -X DELETE http://localhost:8080/index.html
 - `Content-Disposition: attachment` triggers browser download
 - No encoding/decoding preserves data integrity
 
-### Keep-Alive Implementation
+### Architecture Details
 
-- HTTP/1.1 defaults to keep-alive
-- HTTP/1.0 defaults to close
-- 30-second timeout between requests
-- Maximum 100 requests per connection
-- `Keep-Alive` header with timeout and max parameters
+The server spawns threads at startup, these threads pickup client connections from the queue.
+These threads submit the connection to a client handler, the client handler parses the HTTP request, does the necessary checks and routes the request accordingly.
 
 ### Security Measures
 
@@ -170,13 +110,6 @@ curl -X DELETE http://localhost:8080/index.html
    - Accepts `localhost`, `127.0.0.1`, and actual host
    - Returns 400 for missing header, 403 for mismatch
 
-### Error Handling
-
-- Minimal try-except blocks (only for socket timeouts)
-- Validation before processing
-- Appropriate HTTP error codes returned
-- All errors logged with timestamps
-
 ## Known Limitations
 
 - Maximum request size: 8192 bytes
@@ -184,19 +117,3 @@ curl -X DELETE http://localhost:8080/index.html
 - No HTTPS/TLS support
 - No compression support (gzip, deflate)
 - Limited to GET and POST methods
-
-## HTTP Status Codes
-
-- **200 OK** - Successful GET request
-- **201 Created** - Successful POST upload
-- **400 Bad Request** - Malformed request or missing Host header
-- **403 Forbidden** - Path traversal attempt or Host mismatch
-- **404 Not Found** - File not found
-- **405 Method Not Allowed** - Unsupported HTTP method
-- **415 Unsupported Media Type** - Invalid file type or Content-Type
-- **500 Internal Server Error** - Server error
-- **503 Service Unavailable** - Thread pool exhausted
-
-## License
-
-MIT

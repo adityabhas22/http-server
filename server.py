@@ -11,8 +11,9 @@ def signal_handler(sig, frame):
 def main():
     host = "127.0.0.1"
     port = 8080
-    max_threads = 3
+    max_threads = 10
     
+    #Parsing in line args for host, port, max threads.
     if len(sys.argv) > 1:
         port = int(sys.argv[1])
     if len(sys.argv) > 2:
@@ -23,10 +24,10 @@ def main():
     # Initialize logging
     init_logging()
     
-    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGINT, signal_handler) #Handles ctrl + c gracefully during shutdown
     
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) #allows reusal of address without errors when restarting server
     server_socket.bind((host, port))
     server_socket.listen(50)
     

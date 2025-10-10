@@ -3,6 +3,7 @@
 ## Architecture Summary
 
 This HTTP server follows a **modular, functional approach** with clear separation of concerns across 9 Python files.
+This ensures that the code is easily readable.
 
 ## File Structure & Responsibilities
 
@@ -117,68 +118,6 @@ request_handler.py: Send response to client
 Keep-alive loop or close connection
 ```
 
-## Key Implementation Details
-
-### Threading Model
-
-- **Fixed thread pool** initialized at startup (not dynamically created)
-- **Unbounded queue** for pending connections (never reject)
-- **Thread-safe queue.Queue** (no manual mutex needed for queue operations)
-- **Mutex for active thread counter** (track pool utilization)
-
-### Keep-Alive Strategy
-
-- Check `Connection` header in request
-- HTTP/1.1 default: keep-alive
-- HTTP/1.0 default: close
-- Set socket timeout to 30s between requests
-- Count requests per connection (max 100)
-- Send `Keep-Alive: timeout=30, max=100` header
-
-### Binary File Handling
-
-- Open files with `open(path, 'rb')` for binary mode
-- Read entire file into memory: `f.read()`
-- Send raw bytes through socket: `socket.sendall(bytes)`
-- No encoding/decoding for binary data
-- Set `Content-Disposition: attachment; filename="..."`
-
-### Security Implementation
-
-- **Path validation**: Use `os.path.abspath()` and check prefix
-- **Host validation**: String comparison against expected values
-- **Logging**: Record all security violations
-- **Return codes**: 400 (missing host), 403 (path/host violation)
-
-### Error Handling Philosophy
-
-- Minimal try-except (only for socket timeout on recv)
-- Validate data before processing (fail fast)
-- Return appropriate HTTP error codes
-- Let errors close connections naturally
-- Log all significant events
-
-## HTTP Protocol Compliance
-
-### Supported Features
-
-✓ GET and POST methods
-✓ Keep-alive connections (HTTP/1.1 and 1.0)
-✓ Host header validation
-✓ Content-Type negotiation
-✓ Content-Length for all responses
-✓ Binary file transfer
-✓ Proper status codes (200, 201, 400, 403, 404, 405, 415, 500, 503)
-
-### Limitations
-
-✗ No chunked transfer encoding
-✗ No compression (gzip/deflate)
-✗ No range requests (partial content)
-✗ No multipart/form-data
-✗ Request size limited to 8192 bytes
-✗ Only PUT, DELETE return 405
-
 ## Testing Strategy
 
 1. **Functional Tests**: All endpoints (GET HTML, GET binary, POST JSON)
@@ -199,9 +138,6 @@ Keep-alive loop or close connection
 
 ## Code Style
 
-- No classes or OOP (functional approach)
-- No excessive comments (self-documenting code)
-- Minimal error handling (strategic try-except only)
-- Short, focused functions
+- No classes or OOP for simplicity, since we don't need to reproduce this.
+- Short, focused functions that adhere to DRY principle.
 - Clear variable names
-- No defensive programming overhead
